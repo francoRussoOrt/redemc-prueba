@@ -8,11 +8,9 @@ Decisiones confirmadas durante el desarrollo de la prueba. Cada una indica qué 
 - **Motivo:** la consigna evalúa seguridad. Son controles de bajo costo que protegen contra envíos desde otros sitios, contra librerías alteradas y contra el acceso al código o al SQL desde el navegador.
 - **Revisar si:** se agrega login o se cambian las librerías externas.
 
-## D2 · Diseño sin referencia
+## D2 · Diseño
 
-- **Contexto:** la consigna pide un diseño "acorde al diseño brindado", pero no se recibió ninguno. Se consultó a RedEMC; la respuesta está pendiente.
-- **Decisión:** el diseño se define con la skill `disenar-mejorar-interfaces` en la etapa de frontend.
-- **Revisar si:** RedEMC envía una referencia visual.
+- **Decisión:** el diseño se hace con la skill `disenar-mejorar-interfaces`. RedEMC confirmó que queda a nuestro criterio.
 
 ## D3 · Caracteres permitidos en el nombre
 
