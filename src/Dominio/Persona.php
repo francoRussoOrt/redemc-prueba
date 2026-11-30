@@ -24,7 +24,6 @@ final class Persona
     public readonly string $email;
     public readonly ?string $telefono;
 
-    /** @throws DatosInvalidos */
     public function __construct(
         string $nombre,
         string $email,

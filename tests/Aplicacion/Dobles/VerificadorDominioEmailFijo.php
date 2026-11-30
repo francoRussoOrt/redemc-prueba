@@ -8,7 +8,6 @@ use App\Aplicacion\VerificadorDominioEmail;
 
 final class VerificadorDominioEmailFijo implements VerificadorDominioEmail
 {
-    /** @var list<string> */
     public array $dominiosConsultados = [];
 
     public function __construct(private readonly bool $respuesta)

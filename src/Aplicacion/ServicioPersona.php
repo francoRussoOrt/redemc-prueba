@@ -17,10 +17,6 @@ final class ServicioPersona
     ) {
     }
 
-    /**
-     * @throws DatosInvalidos
-     * @throws DatosDuplicados
-     */
     public function registrar(string $nombre, string $email, ?string $telefono): Persona
     {
         $persona = new Persona($nombre, $email, $telefono);

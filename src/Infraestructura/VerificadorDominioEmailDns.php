@@ -26,7 +26,6 @@ final class VerificadorDominioEmailDns implements VerificadorDominioEmail
         return false;
     }
 
-    /** @return array<mixed>|null [] si el dominio no tiene registros de ese tipo; null si el DNS no respondió */
     private function consultarSinRespuestaComoNull(string $dominio, int $tipo): ?array
     {
         // El punto final marca el nombre como completo: sin él, el sistema puede agregarle

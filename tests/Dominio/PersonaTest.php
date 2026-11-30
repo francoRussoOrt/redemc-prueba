@@ -30,7 +30,6 @@ final class PersonaTest extends TestCase
         $this->assertSame($nombre, $persona->nombre);
     }
 
-    /** @return array<string, array{string}> */
     public static function nombresValidos(): array
     {
         return [
@@ -51,7 +50,6 @@ final class PersonaTest extends TestCase
         $this->assertSame($mensajeEsperado, $error);
     }
 
-    /** @return array<string, array{string, string}> */
     public static function nombresInvalidos(): array
     {
         return [
@@ -85,7 +83,6 @@ final class PersonaTest extends TestCase
         $this->assertSame($email, $persona->email);
     }
 
-    /** @return array<string, array{string}> */
     public static function emailsValidos(): array
     {
         return [
@@ -113,7 +110,6 @@ final class PersonaTest extends TestCase
         $this->assertSame($mensajeEsperado, $error);
     }
 
-    /** @return array<string, array{string, string}> */
     public static function emailsInvalidos(): array
     {
         return [
@@ -147,7 +143,6 @@ final class PersonaTest extends TestCase
         $this->assertSame($telefonoGuardado, $persona->telefono);
     }
 
-    /** @return array<string, array{?string, ?string}> */
     public static function telefonosValidos(): array
     {
         return [
@@ -167,7 +162,6 @@ final class PersonaTest extends TestCase
         $this->assertSame(self::TELEFONO_FORMATO, $error);
     }
 
-    /** @return array<string, array{string}> */
     public static function telefonosInvalidos(): array
     {
         return [

@@ -98,11 +98,6 @@ final class ServicioPersonaTest extends TestCase
         return new ServicioPersona($this->repositorio, $verificador ?? new VerificadorDominioEmailFijo(true));
     }
 
-    /**
-     * @template T of \Throwable
-     * @param class-string<T> $tipo
-     * @return T
-     */
     private function capturar(string $tipo, callable $accion): \Throwable
     {
         try {

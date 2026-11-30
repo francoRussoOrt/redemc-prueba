@@ -11,7 +11,6 @@ use DateTimeZone;
 
 final class RepositorioPersonasEnMemoria implements RepositorioPersonas
 {
-    /** @var list<Persona> */
     private array $personas = [];
 
     public function camposYaRegistrados(Persona $persona): array
