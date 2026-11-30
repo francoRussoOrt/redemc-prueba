@@ -1,6 +1,7 @@
 
 .env
 .claude/
+vendor/
 Thumbs.db
 desktop.ini
 .DS_Store

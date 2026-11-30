@@ -1,0 +1,9 @@
+# Entorno local. La base de datos es el MySQL instalado en esta máquina.
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -51,3 +51,20 @@ Decisiones confirmadas durante el desarrollo de la prueba. Cada una indica qué 
 - **Decisión:** PHP 8.3 con Apache en Docker, tanto en local como en Railway. En local se conecta al MySQL instalado en la máquina.
 - **Motivo:** el mismo entorno en desarrollo y en producción evita fallas del tipo "en mi máquina andaba".
 - **Descartado:** instalar PHP en Windows (entorno distinto al de producción) y XAMPP (trae MariaDB y choca con MySQL en el puerto 3306).
+
+## D8 · Estructura del código
+
+- **Decisión:** `src/` se organiza por capas: `Dominio/`, `Aplicacion/`, `Infraestructura/` y `Http/`.
+- **Motivo:** las capas se ven en las carpetas, y los casos de uso no dependen de MySQL (regla de dependencias de Clean Architecture). Además, se pueden probar sin base de datos.
+- **Descartado:** todo suelto en `src/` (no muestra las capas) y carpetas por funcionalidad (no aporta con una sola funcionalidad).
+
+## D9 · Carga de clases con Composer
+
+- **Decisión:** autoload PSR-4 con Composer (`App\` → `src/`), sin paquetes externos.
+- **Motivo:** es el estándar de PHP y cada clase nueva se carga sola.
+- **Descartado:** cargador propio (reinventa Composer) y `require_once` a mano (se rompe si se olvida una línea).
+
+## D10 · Usuario de base con permisos mínimos
+
+- **Decisión:** la app se conecta con `redemc_app`, que solo puede hacer `SELECT` e `INSERT` sobre `personas`.
+- **Motivo:** si se filtran las credenciales o hay una falla, no se puede borrar ni modificar nada.
