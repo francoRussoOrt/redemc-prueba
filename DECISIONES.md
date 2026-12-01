@@ -68,3 +68,44 @@ Decisiones confirmadas durante el desarrollo de la prueba. Cada una indica qué 
 
 - **Decisión:** la app se conecta con `redemc_app`, que solo puede hacer `SELECT` e `INSERT` sobre `personas`.
 - **Motivo:** si se filtran las credenciales o hay una falla, no se puede borrar ni modificar nada.
+
+## D11 · Reglas de validación en la entidad
+
+- **Decisión:** la clase `Persona` valida cada atributo en su constructor, cada uno con su propio método. Las propiedades son `readonly`.
+- **Motivo:** no puede existir una `Persona` inválida, y las reglas viven en la entidad.
+- **Descartado:** una clase validadora aparte (permite crear personas sin validar) y objetos de valor por campo (más clases sin un uso actual que lo justifique).
+
+## D12 · Errores con excepciones propias
+
+- **Decisión:** una clase padre abstracta `ErrorDeCampos` (en `Dominio/`), con los errores por campo. De ella heredan `DatosInvalidos` (en `Dominio/`, reglas de formato) y `DatosDuplicados` (en `Aplicacion/`, unicidad). Son genéricas y reutilizables por cualquier entidad. La capa `Http/` traduce cada excepción a su código HTTP con una tabla, sin `if`.
+- **Motivo:** el constructor de `Persona` (D11) solo puede informar errores lanzando una excepción, y el dominio no debe depender de HTTP.
+- **Descartado:** un objeto resultado (obliga a cambiar el constructor) y guardar el código HTTP dentro de la excepción (acopla el dominio a HTTP).
+
+## D13 · Tests con PHPUnit
+
+- **Decisión:** PHPUnit, instalado con Composer solo para desarrollo (no entra en la imagen de producción) y ejecutado dentro de Docker. Se prueban las reglas de `Persona` y el caso de uso de registro con un repositorio falso.
+- **Fuera de los tests automáticos:** el repositorio contra MySQL real, que se verifica de punta a punta. El usuario `redemc_app` no puede borrar los datos que dejaría un test.
+- **Descartado:** scripts de prueba caseros (no son el estándar).
+
+## D14 · Fechas en UTC
+
+- **Decisión:** MySQL guarda la fecha en UTC y el navegador la muestra en la hora local de quien mira.
+- **Motivo:** la máquina local está en hora de Uruguay y Railway en UTC. Sin una regla fija, la misma alta mostraría horas distintas según dónde se guardó.
+- **Descartado:** guardar en hora de Uruguay (se rompe si el servidor o quien mira está en otra zona).
+
+## D15 · Limpieza de datos antes de validar
+
+- **Decisión:** al nombre se le quitan los espacios de los extremos y los repetidos se dejan en uno. Al email se le quitan los espacios de los extremos y se pasa a minúsculas (D6). El teléfono no se limpia: si trae espacios o guiones, se rechaza.
+- **Motivo:** limpiar no convierte un dato inválido en válido, solo saca espacios que no cambian el dato. El teléfono queda estricto porque la consigna lo pide así.
+
+## D16 · Casos de uso en un servicio
+
+- **Decisión:** `ServicioPersona` en `Aplicacion/` agrupa las operaciones de personas (`registrar()` y, más adelante, `listar()`).
+- **Descartado:** una clase por caso de uso (más archivos para dos operaciones).
+- **Revisar si:** el servicio suma muchas operaciones o reglas que cambian por motivos distintos.
+
+## D17 · Ramas de git
+
+- **Decisión:** `main` es producción (lo que despliega Railway) y `develop` es integración. Cada parte se trabaja en `feature/parte-N-descripcion`, sale de `develop` y vuelve con un PR. Cuando `develop` está estable, se une a `main`.
+- **Convenciones:** commits en imperativo y un PR por parte, con qué se hizo y cómo se probó.
+- **Descartado:** GitHub Flow (solo `main` y ramas de funcionalidad); es más simple, pero se eligió `develop` por familiaridad.

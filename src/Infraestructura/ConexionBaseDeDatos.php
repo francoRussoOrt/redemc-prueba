@@ -7,7 +7,6 @@ namespace App\Infraestructura;
 use PDO;
 use RuntimeException;
 
-/** Crea la conexión a MySQL con los datos de las variables de entorno DB_*. */
 final class ConexionBaseDeDatos
 {
     private const PUERTO_POR_DEFECTO = 3306;
@@ -21,13 +20,15 @@ final class ConexionBaseDeDatos
             self::variableObligatoria('DB_NAME'),
         );
 
-        return new PDO($dsn, self::variableObligatoria('DB_USER'), self::variableObligatoria('DB_PASSWORD'), [
-            // Los errores de la base se lanzan como excepciones en vez de fallar en silencio.
+        $conexion = new PDO($dsn, self::variableObligatoria('DB_USER'), self::variableObligatoria('DB_PASSWORD'), [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            // Consultas preparadas reales: MySQL recibe la consulta y los valores por separado.
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
+        // Local corre en hora de Uruguay y Railway en UTC: se fija UTC para que las fechas sean coherentes (D14).
+        $conexion->exec("SET time_zone = '+00:00'");
+
+        return $conexion;
     }
 
     private static function puerto(): int
@@ -42,11 +43,11 @@ final class ConexionBaseDeDatos
         return (int) $puerto;
     }
 
-    /** El mensaje de error nombra la variable que falta, nunca su valor. */
     private static function variableObligatoria(string $nombre): string
     {
         $valor = getenv($nombre);
         if ($valor === false || $valor === '') {
+            // Solo el nombre: el valor puede ser una contraseña y el mensaje termina en los logs.
             throw new RuntimeException("Falta la variable de entorno {$nombre}.");
         }
         return $valor;
