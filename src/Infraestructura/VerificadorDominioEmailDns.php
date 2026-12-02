@@ -8,18 +8,30 @@ use App\Aplicacion\VerificadorDominioEmail;
 
 final class VerificadorDominioEmailDns implements VerificadorDominioEmail
 {
-    // Según el estándar de correo (RFC 5321), un dominio sin registro MX recibe correo
-    // en su dirección A o AAAA: por eso no alcanza con consultar solo MX.
-    private const TIPOS_DE_REGISTRO = [DNS_MX, DNS_A, DNS_AAAA];
-
     public function puedeRecibirCorreo(string $dominio): bool
     {
-        foreach (self::TIPOS_DE_REGISTRO as $tipo) {
-            $registros = $this->consultarSinRespuestaComoNull($dominio, $tipo);
-            if ($registros === null) {
-                return true;
-            }
-            if ($registros !== []) {
+        $registrosMx = $this->consultarSinRespuestaComoNull($dominio, DNS_MX);
+        if ($registrosMx === null) {
+            return true;
+        }
+        if ($registrosMx !== []) {
+            return !$this->declaraQueNoRecibeCorreo($registrosMx);
+        }
+        return $this->tieneDireccion($dominio);
+    }
+
+    // RFC 7505: un único MX con destino "." significa que el dominio no recibe correo.
+    // PHP devuelve ese destino como texto vacío.
+    private function declaraQueNoRecibeCorreo(array $registrosMx): bool
+    {
+        return count($registrosMx) === 1 && $registrosMx[0]['target'] === '';
+    }
+
+    // RFC 5321: un dominio sin registro MX recibe correo en su dirección A o AAAA.
+    private function tieneDireccion(string $dominio): bool
+    {
+        foreach ([DNS_A, DNS_AAAA] as $tipo) {
+            if ($this->consultarSinRespuestaComoNull($dominio, $tipo) !== []) {
                 return true;
             }
         }
