@@ -30,6 +30,7 @@ Decisiones confirmadas durante el desarrollo de la prueba. Cada una indica qué 
 ## D5 · Verificación del dominio del email (extra)
 
 - **Decisión:** además de la regex y la unicidad, el servidor comprueba que el dominio del email pueda recibir correo (registro MX o, si no lo tiene, una dirección A/AAAA, como indica el estándar de correo). Funciona con cualquier dominio (`gmail.com`, `adinet.com.uy`, dominios de empresas, etc.) y no le pide ninguna acción al usuario.
+- **Si el dominio declara que no recibe correo** (un único MX con destino `.`, como `example.com`): el email se rechaza.
 - **Si el DNS no responde:** el email se acepta. Es preferible aceptar un email dudoso que bloquear a alguien por una falla ajena.
 - **Motivo:** frena dominios inexistentes o mal escritos (`ana@gmial.con`), cosa que la regex no puede detectar. Es la misma comprobación que ofrece Laravel con la regla `email:dns`.
 - **Descartado:** el mail de confirmación (obliga al usuario a actuar y contradice que la persona aparezca al instante en el listado) y consultar al servidor de correo por SMTP (Gmail, Outlook y otros lo bloquean, así que no es confiable).
@@ -109,3 +110,8 @@ Decisiones confirmadas durante el desarrollo de la prueba. Cada una indica qué 
 - **Decisión:** `main` es producción (lo que despliega Railway) y `develop` es integración. Cada parte se trabaja en `feature/parte-N-descripcion`, sale de `develop` y vuelve con un PR. Cuando `develop` está estable, se une a `main`.
 - **Convenciones:** commits en imperativo y un PR por parte, con qué se hizo y cómo se probó.
 - **Descartado:** GitHub Flow (solo `main` y ramas de funcionalidad); es más simple, pero se eligió `develop` por familiaridad.
+
+## D18 · Endpoint con controlador
+
+- **Decisión:** `public/api/personas.php` arma los objetos y `ControladorPersonas` atiende la petición.
+- **Descartado:** todo en un archivo (mezcla responsabilidades) y Slim (dependencias innecesarias).
