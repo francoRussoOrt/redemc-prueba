@@ -6,17 +6,28 @@ require __DIR__ . '/../../vendor/autoload.php';
 
 use App\Aplicacion\ServicioPersona;
 use App\Http\ControladorPersonas;
+use App\Http\Csrf;
 use App\Http\RespuestaJson;
 use App\Infraestructura\ConexionBaseDeDatos;
 use App\Infraestructura\RepositorioPersonasMySql;
 use App\Infraestructura\VerificadorDominioEmailDns;
 
-try {
+function atenderPeticion(): RespuestaJson
+{
+    $metodo = $_SERVER['REQUEST_METHOD'];
+    if ($metodo === 'POST' && !Csrf::peticionTieneTokenValido()) {
+        return new RespuestaJson(403, ['mensaje' => 'Tu sesión expiró. Recargá la página e intentá de nuevo.']);
+    }
+
     $servicio = new ServicioPersona(
         new RepositorioPersonasMySql(ConexionBaseDeDatos::crearDesdeEntorno()),
         new VerificadorDominioEmailDns(),
     );
-    $respuesta = (new ControladorPersonas($servicio))->atender($_SERVER['REQUEST_METHOD'], $_POST);
+    return (new ControladorPersonas($servicio))->atender($metodo, $_POST);
+}
+
+try {
+    $respuesta = atenderPeticion();
 } catch (Throwable $error) {
     // No se registra el mensaje: los errores de MySQL pueden incluir datos de la persona.
     error_log(sprintf(
