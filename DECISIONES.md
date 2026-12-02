@@ -31,6 +31,8 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 | D19 · Página en PHP | Propia |
 | D20 · Protección CSRF | Propia |
 | D21 · Validación también en el navegador | Mixta |
+| D22 · Deploy en Railway | Mixta |
+| D23 · Endurecimiento del servidor | Propia |
 
 ## D1 · Controles de seguridad adicionales
 
@@ -182,3 +184,20 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 - **Decisión:** el JavaScript aplica las mismas reglas y mensajes que `Persona`, para avisar al instante. El servidor sigue siendo la autoridad.
 - **Costo:** las regex quedan en dos lugares, PHP y JS. Si cambia una regla, hay que cambiar las dos.
 - **Descartado:** validar solo en el servidor (cumple la consigna, pero cada error tarda un viaje al servidor) y usar los atributos HTML como `required` o `pattern` (los mensajes los decide el navegador y varían entre navegadores).
+
+## D22 · Deploy en Railway
+
+- **Origen:** mixta. La consigna pide Railway, con MySQL en el mismo proyecto.
+- **Decisión:** la app se construye con el `Dockerfile` desde la rama `main`. La tabla se crea ejecutando `sql/schema.sql` una vez, y la app se conecta con `redemc_app` (D10).
+- **Descartado:** que la app cree la tabla sola al arrancar (un script de migración para algo que se hace una vez) y conectarse con `root` (rompe D10).
+
+## D23 · Endurecimiento del servidor
+
+- **Origen:** propia.
+- **Decisión:** configuración de Apache y PHP en `docker/`:
+  - **No publicar versiones** (`ServerTokens Prod`, `expose_php = Off`): las respuestas no dicen qué versión de Apache y PHP corren, para no facilitar ataques a fallas conocidas.
+  - **Pedidos de hasta 64 KB** y sin subida de archivos: el formulario pesa menos de 1 KB, así que se rechazan los pedidos gigantes.
+  - **CSP** (*Content Security Policy*): el navegador solo ejecuta código de nuestros archivos y de los CDN de Bootstrap y jQuery. Si alguien lograra inyectar un script, no se ejecutaría.
+  - **`frame-ancestors 'none'`**: ningún sitio puede mostrar la página dentro de un iframe, lo que evita el *clickjacking*.
+  - **`nosniff`**: el navegador no "adivina" el tipo de un archivo, así que un texto no se interpreta como código.
+  - **`Referrer-Policy`**: no se le informa a otros sitios desde qué página se los llamó.
