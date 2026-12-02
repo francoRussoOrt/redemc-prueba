@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-/**
- * Comprueba la conexión a la base de datos desde la consola.
- * Uso: docker compose exec app php bin/verificar-conexion.php
- */
-
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Infraestructura\ConexionBaseDeDatos;

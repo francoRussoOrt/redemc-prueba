@@ -2,6 +2,7 @@
 .env
 .claude/
 vendor/
+.phpunit.result.cache
 Thumbs.db
 desktop.ini
 .DS_Store
