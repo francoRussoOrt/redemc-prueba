@@ -7,14 +7,27 @@ require __DIR__ . '/../../vendor/autoload.php';
 use App\Aplicacion\ServicioPersona;
 use App\Http\ControladorPersonas;
 use App\Http\Csrf;
+use App\Http\IpDelCliente;
+use App\Http\LimitadorDeEnvios;
 use App\Http\RespuestaJson;
 use App\Infraestructura\ConexionBaseDeDatos;
 use App\Infraestructura\RepositorioPersonasMySql;
 use App\Infraestructura\VerificadorDominioEmailDns;
 
+const MAXIMO_ENVIOS_POR_MINUTO = 20;
+const SEGUNDOS_POR_MINUTO = 60;
+
 function atenderPeticion(): RespuestaJson
 {
     $metodo = $_SERVER['REQUEST_METHOD'];
+    $limitador = new LimitadorDeEnvios(MAXIMO_ENVIOS_POR_MINUTO, SEGUNDOS_POR_MINUTO);
+    if ($metodo === 'POST' && !$limitador->permitir(IpDelCliente::desde($_SERVER))) {
+        return new RespuestaJson(
+            429,
+            ['mensaje' => 'Hiciste muchos intentos seguidos. Esperá un minuto e intentá de nuevo.'],
+            ['Retry-After' => (string) $limitador->segundosDeEspera()],
+        );
+    }
     if ($metodo === 'POST' && !Csrf::peticionTieneTokenValido()) {
         return new RespuestaJson(403, ['mensaje' => 'Tu sesión expiró. Recargá la página e intentá de nuevo.']);
     }

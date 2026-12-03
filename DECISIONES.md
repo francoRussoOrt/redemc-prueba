@@ -37,6 +37,7 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 | D25 · Objeto de lectura para el listado | Propia |
 | D26 · Orden del listado | Mixta |
 | D27 · Lectura paginada por GET | Propia |
+| D28 · Límite de envíos | Propia |
 
 ## D1 · Controles de seguridad adicionales
 
@@ -231,3 +232,10 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 - **Origen:** propia.
 - **Decisión:** `GET /api/personas.php?pagina=N` devuelve las personas de la página y los totales. Una página inválida da `400` y una que no existe devuelve la última.
 - **Descartado:** un endpoint aparte para el listado (con dos métodos en el mismo recurso alcanza).
+
+## D28 · Límite de envíos
+
+- **Origen:** propia (auditoría previa al deploy).
+- **Decisión:** como máximo 20 altas por minuto por IP, contadas en memoria (APCu). Al superarlo, la API responde `429` con `Retry-After: 60`. Detrás de Railway, la IP sale de la cabecera `X-Real-IP` que agrega su proxy, y solo se toma en cuenta si el pedido viene de su red interna (`100.64.0.0/10`); así nadie puede inventarla para esquivar el límite.
+- **Descartado:** por sesión (se esquiva sin cookie) y por MySQL (tabla y permisos nuevos para `redemc_app`).
+- **Revisar si:** Railway cambia la red de su proxy o se agregan réplicas de la app (cada una contaría por separado).
