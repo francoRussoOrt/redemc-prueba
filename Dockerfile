@@ -1,6 +1,8 @@
 FROM php:8.3-apache
 
 RUN docker-php-ext-install pdo_mysql \
+    && pecl install apcu-5.1.24 \
+    && docker-php-ext-enable apcu \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
