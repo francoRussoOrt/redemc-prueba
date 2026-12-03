@@ -9,6 +9,8 @@ use App\Dominio\Persona;
 
 final class ServicioPersona
 {
+    public const PERSONAS_POR_PAGINA = 8;
+
     private const MENSAJE_DOMINIO_SIN_CORREO = 'El dominio de este email no recibe correos. Revisá que esté bien escrito.';
 
     public function __construct(
@@ -27,6 +29,20 @@ final class ServicioPersona
         return $this->repositorio->guardar($persona);
     }
 
+    public function listar(int $paginaPedida): PaginaDePersonas
+    {
+        $total = $this->repositorio->contar();
+        $totalPaginas = max(1, (int) ceil($total / self::PERSONAS_POR_PAGINA));
+        $pagina = min(max(1, $paginaPedida), $totalPaginas);
+
+        $personas = $this->repositorio->listar(
+            self::PERSONAS_POR_PAGINA,
+            ($pagina - 1) * self::PERSONAS_POR_PAGINA,
+        );
+
+        return new PaginaDePersonas($personas, $pagina, $totalPaginas, $total);
+    }
+
     private function verificarDominioDelEmail(Persona $persona): void
     {
         if (!$this->verificadorDominio->puedeRecibirCorreo($persona->dominioDelEmail())) {
@@ -34,8 +50,6 @@ final class ServicioPersona
         }
     }
 
-    // Esta consulta solo permite informar email y teléfono duplicados a la vez: ante dos altas
-    // simultáneas, la garantía son los índices únicos de la base (ver RepositorioPersonasMySql).
     private function verificarQueNoEsteRegistrada(Persona $persona): void
     {
         $camposRegistrados = $this->repositorio->camposYaRegistrados($persona);

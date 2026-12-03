@@ -27,18 +27,18 @@ $escapar = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUO
     <link rel="stylesheet" href="assets/css/estilos.css">
 </head>
 <body>
-<main class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-sm-10 col-md-7 col-lg-5">
-            <h1 class="titulo-pagina">Registro de personas</h1>
+<main class="container-xl py-5">
+    <h1 class="titulo-pagina">Registro de personas</h1>
 
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-4">
             <section class="tarjeta" aria-labelledby="titulo-formulario">
                 <h2 id="titulo-formulario" class="tarjeta__titulo">Nueva persona</h2>
                 <p class="tarjeta__ayuda">Los campos marcados con * son obligatorios.</p>
 
                 <div id="aviso-formulario" class="aviso" role="status" aria-live="polite"></div>
 
-                <form id="formulario-persona" novalidate>
+                <form id="formulario-persona" method="post" novalidate>
                     <div class="mb-3">
                         <label for="campo-nombre" class="form-label campo__etiqueta">Nombre *</label>
                         <input id="campo-nombre" name="nombre" type="text" class="form-control campo__control"
@@ -76,6 +76,33 @@ $escapar = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUO
                 </form>
             </section>
         </div>
+
+        <div class="col-12 col-lg-8">
+            <section class="tarjeta listado" aria-labelledby="titulo-listado">
+                <div class="listado__encabezado">
+                    <h2 id="titulo-listado" class="tarjeta__titulo">Personas registradas</h2>
+                    <span id="listado-total" class="listado__total"></span>
+                </div>
+
+                <div class="listado__titulos" aria-hidden="true">
+                    <span>Nombre</span>
+                    <span>Email</span>
+                    <span>Teléfono</span>
+                    <span>Ingreso</span>
+                </div>
+
+                <div id="listado-personas" class="listado__personas" role="list"
+                     aria-labelledby="titulo-listado" aria-busy="true"></div>
+
+                <div id="listado-estado" class="listado__estado" role="status" aria-live="polite"></div>
+
+                <nav id="listado-paginado" class="paginado" aria-label="Páginas del listado" hidden>
+                    <button type="button" class="btn paginado__boton" data-direccion="-1">‹ Anterior</button>
+                    <span id="listado-pagina" class="paginado__texto"></span>
+                    <button type="button" class="btn paginado__boton" data-direccion="1">Siguiente ›</button>
+                </nav>
+            </section>
+        </div>
     </div>
 </main>
 
@@ -84,6 +111,7 @@ $escapar = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUO
         crossorigin="anonymous"></script>
 <script src="assets/js/validacion-persona.js"></script>
 <script src="assets/js/api-personas.js"></script>
+<script src="assets/js/listado-personas.js"></script>
 <script src="assets/js/formulario-persona.js"></script>
 </body>
 </html>

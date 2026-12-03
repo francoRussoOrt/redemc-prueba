@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Aplicacion\Dobles;
 
+use App\Aplicacion\PersonaListada;
 use App\Aplicacion\RepositorioPersonas;
 use App\Dominio\Persona;
 use DateTimeImmutable;
@@ -38,6 +39,27 @@ final class RepositorioPersonasEnMemoria implements RepositorioPersonas
         );
         $this->personas[] = $guardada;
         return $guardada;
+    }
+
+    public function contar(): int
+    {
+        return count($this->personas);
+    }
+
+    public function listar(int $limite, int $desplazamiento): array
+    {
+        $delUltimoAlPrimero = array_reverse($this->personas);
+
+        return array_map(
+            static fn (Persona $persona): PersonaListada => new PersonaListada(
+                $persona->id,
+                $persona->nombre,
+                $persona->email,
+                $persona->telefono,
+                $persona->fechaInsertado,
+            ),
+            array_slice($delUltimoAlPrimero, $desplazamiento, $limite),
+        );
     }
 
     public function cantidad(): int

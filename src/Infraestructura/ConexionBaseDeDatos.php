@@ -25,7 +25,6 @@ final class ConexionBaseDeDatos
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
-        // Local corre en hora de Uruguay y Railway en UTC: se fija UTC para que las fechas sean coherentes (D14).
         $conexion->exec("SET time_zone = '+00:00'");
 
         return $conexion;
@@ -47,7 +46,6 @@ final class ConexionBaseDeDatos
     {
         $valor = getenv($nombre);
         if ($valor === false || $valor === '') {
-            // Solo el nombre: el valor puede ser una contraseña y el mensaje termina en los logs.
             throw new RuntimeException("Falta la variable de entorno {$nombre}.");
         }
         return $valor;

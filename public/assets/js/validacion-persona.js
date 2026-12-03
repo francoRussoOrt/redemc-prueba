@@ -1,4 +1,3 @@
-// Mismas reglas y mensajes que src/Dominio/Persona.php (D21). Si cambia una regla, cambiar las dos.
 (function (global) {
     'use strict';
 
@@ -6,12 +5,10 @@
     const EMAIL_LONGITUD_MAXIMA = 254;
     const EMAIL_PARTE_LOCAL_MAXIMA = 64;
 
-    // Los huecos en los rangos del nombre excluyen los signos × (D7) y ÷ (F7).
     const REGEX_NOMBRE_LETRAS_LATINAS = /^[A-Za-z\u{C0}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{24F} ]+$/u;
     const REGEX_EMAIL = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
     const REGEX_CELULAR_URUGUAYO = /^09[0-9]{7}$/;
 
-    // NFC une la letra y su tilde en un solo carácter: algunos teclados las envían separadas.
     function limpiarNombre(nombre) {
         return nombre.normalize('NFC').trim().replace(/ {2,}/g, ' ');
     }

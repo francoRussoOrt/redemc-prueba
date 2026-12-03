@@ -21,7 +21,6 @@
     --espacio-2: 1rem;
     --espacio-3: 1.5rem;
 
-    /* Bootstrap toma estos colores para los campos con error. */
     --bs-form-invalid-color: var(--color-error);
     --bs-form-invalid-border-color: var(--color-error);
 }
@@ -84,7 +83,6 @@ body {
     color: #9aa1af;
 }
 
-/* Con error, el mensaje ya explica el formato: se oculta la ayuda para no repetirlo. */
 .campo__control.is-invalid ~ .form-text {
     display: none;
 }
@@ -152,5 +150,159 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .aviso {
         animation: none;
+    }
+}
+
+.listado__encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espacio-1);
+    margin-bottom: var(--espacio-2);
+}
+
+.listado__total {
+    color: var(--color-texto-secundario);
+    font-size: 0.875rem;
+}
+
+.listado__titulos {
+    display: none;
+}
+
+.listado__personas {
+    transition: opacity 0.15s ease-out;
+}
+
+.listado__personas--cargando {
+    opacity: 0.5;
+}
+
+.listado__estado {
+    padding: var(--espacio-3) var(--espacio-1);
+    color: var(--color-texto-secundario);
+    text-align: center;
+}
+
+.listado__estado:empty {
+    display: none;
+}
+
+.persona {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    overflow-wrap: anywhere;
+}
+
+.persona:last-child {
+    border-bottom: 0;
+}
+
+.persona__nombre,
+.persona__email {
+    flex-basis: 100%;
+}
+
+.persona__nombre {
+    font-weight: 600;
+}
+
+.persona__telefono,
+.persona__fecha {
+    color: var(--color-texto-secundario);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.persona__fecha::before {
+    content: "·";
+    margin: 0 0.375rem;
+}
+
+.persona__telefono--vacio {
+    font-style: italic;
+}
+
+.persona--nueva {
+    animation: destacar 3s ease-out;
+}
+
+@keyframes destacar {
+    0%,
+    40% {
+        background-color: var(--color-exito-fondo);
+    }
+}
+
+@media (min-width: 768px) {
+    .listado__titulos,
+    .persona {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.7fr) 7rem 8rem;
+        column-gap: var(--espacio-2);
+        align-items: center;
+    }
+
+    .listado__titulos {
+        padding: 0 0.5rem 0.5rem;
+        border-bottom: 1px solid var(--color-borde);
+        color: var(--color-texto-secundario);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .persona__fecha::before {
+        content: none;
+    }
+}
+
+.paginado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-1);
+    margin-top: var(--espacio-2);
+    padding-top: var(--espacio-2);
+    border-top: 1px solid var(--color-borde);
+}
+
+.paginado[hidden] {
+    display: none;
+}
+
+.paginado__boton {
+    --bs-btn-border-color: var(--color-borde-fuerte);
+    --bs-btn-hover-bg: var(--color-campo);
+    --bs-btn-hover-border-color: var(--color-accion);
+    --bs-btn-active-bg: var(--color-campo);
+    --bs-btn-active-border-color: var(--color-accion);
+    --bs-btn-disabled-border-color: var(--color-borde);
+    --bs-btn-disabled-opacity: 0.45;
+    --bs-btn-focus-shadow-rgb: 47, 91, 211;
+    border-radius: var(--radio);
+    font-size: 0.875rem;
+    padding: 0.375rem 0.875rem;
+}
+
+.paginado__texto {
+    color: var(--color-texto-secundario);
+    font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .persona--nueva {
+        animation: none;
+        background-color: var(--color-exito-fondo);
+    }
+
+    .listado__personas {
+        transition: none;
     }
 }
