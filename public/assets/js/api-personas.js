@@ -24,7 +24,7 @@
         }
         const cuerpo = xhr.responseJSON;
         if ((xhr.status === 409 || xhr.status === 422) && cuerpo && cuerpo.errores) {
-            return { tipo: 'campos', errores: cuerpo.errores, mensaje: MENSAJES.datosConErrores };
+            return { tipo: 'campos', codigo: xhr.status, errores: cuerpo.errores, mensaje: MENSAJES.datosConErrores };
         }
         const mensaje = cuerpo && typeof cuerpo.mensaje === 'string' ? cuerpo.mensaje : MENSAJES.respuestaInesperada;
         return { tipo: 'servidor', mensaje: mensaje };

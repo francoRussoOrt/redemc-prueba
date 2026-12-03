@@ -10,6 +10,12 @@
         telefono: validacion.errorDeTelefono
     };
 
+    const CODIGO_DUPLICADO = 409;
+    const MENSAJES_DUPLICADO = {
+        email: 'Este email ya está registrado.',
+        telefono: 'Este teléfono ya está registrado.'
+    };
+
     function iniciarFormulario($formulario) {
         const $boton = $formulario.find('button[type="submit"]');
         const $spinner = $boton.find('.spinner-border');
@@ -71,13 +77,21 @@
             $formulario[0].reset();
             Object.keys(VALIDADORES).forEach(function (nombre) { mostrarErrorDeCampo(nombre, null); });
             mostrarAviso('exito', 'Datos guardados.');
+            $campo('nombre').trigger('focus');
             $(document).trigger('persona-guardada', [persona]);
+        }
+
+        function mensajeDelServidor(error, nombre) {
+            if (error.codigo === CODIGO_DUPLICADO && MENSAJES_DUPLICADO[nombre]) {
+                return MENSAJES_DUPLICADO[nombre];
+            }
+            return error.errores[nombre];
         }
 
         function alFallar(error) {
             if (error.tipo === 'campos') {
                 const campos = Object.keys(error.errores);
-                campos.forEach(function (nombre) { mostrarErrorDeCampo(nombre, error.errores[nombre]); });
+                campos.forEach(function (nombre) { mostrarErrorDeCampo(nombre, mensajeDelServidor(error, nombre)); });
                 $campo(campos[0]).trigger('focus');
             }
             mostrarAviso('error', error.mensaje);
@@ -109,6 +123,9 @@
             }
         });
         $formulario.on('input', '.form-control', function () {
+            if ($aviso.hasClass('aviso--exito')) {
+                ocultarAviso();
+            }
             if ($(this).hasClass('is-invalid')) {
                 validarCampo(this.name);
             }

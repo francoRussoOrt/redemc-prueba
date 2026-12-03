@@ -38,7 +38,7 @@ $escapar = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUO
 
                 <div id="aviso-formulario" class="aviso" role="status" aria-live="polite"></div>
 
-                <form id="formulario-persona" novalidate>
+                <form id="formulario-persona" method="post" novalidate>
                     <div class="mb-3">
                         <label for="campo-nombre" class="form-label campo__etiqueta">Nombre *</label>
                         <input id="campo-nombre" name="nombre" type="text" class="form-control campo__control"
