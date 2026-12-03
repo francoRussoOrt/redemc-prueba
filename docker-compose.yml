@@ -1,4 +1,3 @@
-# Entorno local. La base de datos es el MySQL instalado en esta máquina.
 services:
   app:
     build: .

@@ -23,13 +23,12 @@ function atenderPeticion(): RespuestaJson
         new RepositorioPersonasMySql(ConexionBaseDeDatos::crearDesdeEntorno()),
         new VerificadorDominioEmailDns(),
     );
-    return (new ControladorPersonas($servicio))->atender($metodo, $_POST);
+    return (new ControladorPersonas($servicio))->atender($metodo, $_POST, $_GET);
 }
 
 try {
     $respuesta = atenderPeticion();
 } catch (Throwable $error) {
-    // No se registra el mensaje: los errores de MySQL pueden incluir datos de la persona.
     error_log(sprintf(
         'Error inesperado: %s [%s] en %s:%d',
         $error::class,

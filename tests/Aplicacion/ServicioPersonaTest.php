@@ -93,6 +93,64 @@ final class ServicioPersonaTest extends TestCase
         $this->assertSame(2, $this->repositorio->cantidad());
     }
 
+    #[Test]
+    public function listaOchoPorPaginaDelUltimoGuardadoAlPrimero(): void
+    {
+        $this->registrarPersonas(10);
+
+        $pagina = $this->servicio()->listar(1);
+
+        $this->assertSame([10, 9, 8, 7, 6, 5, 4, 3], array_map(static fn ($persona) => $persona->id, $pagina->personas));
+        $this->assertSame(1, $pagina->pagina);
+        $this->assertSame(2, $pagina->totalPaginas);
+        $this->assertSame(10, $pagina->total);
+    }
+
+    #[Test]
+    public function laUltimaPaginaTraeLasPersonasRestantes(): void
+    {
+        $this->registrarPersonas(10);
+
+        $pagina = $this->servicio()->listar(2);
+
+        $this->assertSame([2, 1], array_map(static fn ($persona) => $persona->id, $pagina->personas));
+    }
+
+    #[Test]
+    public function unaPaginaQueNoExisteDevuelveLaUltima(): void
+    {
+        $this->registrarPersonas(10);
+
+        $this->assertSame(2, $this->servicio()->listar(99)->pagina);
+    }
+
+    #[Test]
+    public function conOchoPersonasHayUnaSolaPagina(): void
+    {
+        $this->registrarPersonas(8);
+
+        $this->assertSame(1, $this->servicio()->listar(1)->totalPaginas);
+    }
+
+    #[Test]
+    public function sinPersonasDevuelveUnaPaginaVacia(): void
+    {
+        $pagina = $this->servicio()->listar(1);
+
+        $this->assertSame([], $pagina->personas);
+        $this->assertSame(1, $pagina->pagina);
+        $this->assertSame(1, $pagina->totalPaginas);
+        $this->assertSame(0, $pagina->total);
+    }
+
+    private function registrarPersonas(int $cantidad): void
+    {
+        foreach (range(1, $cantidad) as $numero) {
+            $letra = chr(ord('A') + $numero - 1);
+            $this->servicio()->registrar("Persona {$letra}", "persona{$numero}@mail.com", null);
+        }
+    }
+
     private function servicio(?VerificadorDominioEmailFijo $verificador = null): ServicioPersona
     {
         return new ServicioPersona($this->repositorio, $verificador ?? new VerificadorDominioEmailFijo(true));

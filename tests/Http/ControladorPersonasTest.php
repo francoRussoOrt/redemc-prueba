@@ -99,21 +99,65 @@ final class ControladorPersonasTest extends TestCase
 
     #[Test]
     #[DataProvider('metodosNoPermitidos')]
-    public function responde405SiElMetodoNoEsPost(string $metodo): void
+    public function responde405SiElMetodoNoEsGetNiPost(string $metodo): void
     {
         $respuesta = $this->controlador->atender($metodo, self::DATOS_VALIDOS);
 
         $this->assertSame(405, $respuesta->codigo);
-        $this->assertSame('POST', $respuesta->cabeceras['Allow']);
+        $this->assertSame('GET, POST', $respuesta->cabeceras['Allow']);
         $this->assertSame(0, $this->repositorio->cantidad());
     }
 
     public static function metodosNoPermitidos(): array
     {
         return [
-            'GET' => ['GET'],
             'PUT' => ['PUT'],
+            'PATCH' => ['PATCH'],
             'DELETE' => ['DELETE'],
+        ];
+    }
+
+    #[Test]
+    public function getDevuelveLaPaginaConLasPersonasYLosTotales(): void
+    {
+        $this->controlador->atender('POST', self::DATOS_VALIDOS);
+
+        $respuesta = $this->controlador->atender('GET', [], ['pagina' => '1']);
+
+        $this->assertSame(200, $respuesta->codigo);
+        $this->assertSame(['personas', 'pagina', 'totalPaginas', 'total'], array_keys($respuesta->contenido));
+        $this->assertSame(['id', 'nombre', 'email', 'telefono', 'fechaInsertado'], array_keys($respuesta->contenido['personas'][0]));
+        $this->assertSame('Ana Pérez', $respuesta->contenido['personas'][0]['nombre']);
+        $this->assertSame(1, $respuesta->contenido['total']);
+    }
+
+    #[Test]
+    public function getSinPaginaDevuelveLaPrimera(): void
+    {
+        $respuesta = $this->controlador->atender('GET', []);
+
+        $this->assertSame(200, $respuesta->codigo);
+        $this->assertSame(1, $respuesta->contenido['pagina']);
+        $this->assertSame([], $respuesta->contenido['personas']);
+    }
+
+    #[Test]
+    #[DataProvider('paginasInvalidas')]
+    public function getConPaginaInvalidaResponde400(mixed $pagina): void
+    {
+        $respuesta = $this->controlador->atender('GET', [], ['pagina' => $pagina]);
+
+        $this->assertSame(400, $respuesta->codigo);
+    }
+
+    public static function paginasInvalidas(): array
+    {
+        return [
+            'texto' => ['abc'],
+            'cero' => ['0'],
+            'negativa' => ['-1'],
+            'decimal' => ['1.5'],
+            'array' => [['1']],
         ];
     }
 }

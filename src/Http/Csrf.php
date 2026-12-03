@@ -11,7 +11,6 @@ final class Csrf
 
     public static function iniciarSesion(): void
     {
-        // Modo estricto: la sesión no acepta identificadores inventados por quien la pide.
         ini_set('session.use_strict_mode', '1');
         session_set_cookie_params([
             'lifetime' => 0,
@@ -34,7 +33,6 @@ final class Csrf
     public static function esValido(?string $tokenRecibido): bool
     {
         $tokenEsperado = $_SESSION[self::CLAVE_EN_SESION] ?? null;
-        // hash_equals compara en tiempo constante: el tiempo de respuesta no revela cuántos caracteres coinciden.
         return is_string($tokenEsperado)
             && $tokenRecibido !== null
             && hash_equals($tokenEsperado, $tokenRecibido);
@@ -48,7 +46,6 @@ final class Csrf
         return $valido;
     }
 
-    // Railway atiende el HTTPS en su proxy y reenvía la petición por HTTP, avisándolo en esta cabecera.
     private static function conexionSegura(): bool
     {
         return ($_SERVER['HTTPS'] ?? '') === 'on'

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infraestructura;
 
 use App\Aplicacion\DatosDuplicados;
+use App\Aplicacion\PersonaListada;
 use App\Aplicacion\RepositorioPersonas;
 use App\Dominio\Persona;
 use DateTimeImmutable;
@@ -17,8 +18,6 @@ final class RepositorioPersonasMySql implements RepositorioPersonas
 {
     private const CODIGO_MYSQL_ENTRADA_DUPLICADA = 1062;
 
-    // Deben coincidir con los nombres de los índices de sql/schema.sql: si se renombra uno allá,
-    // un duplicado simultáneo dejaría de reconocerse y llegaría como error interno.
     private const INDICES_UNICOS = [
         'uq_personas_email' => 'email',
         'uq_personas_telefono' => 'telefono',
@@ -26,6 +25,34 @@ final class RepositorioPersonasMySql implements RepositorioPersonas
 
     public function __construct(private readonly PDO $conexion)
     {
+    }
+
+    public function contar(): int
+    {
+        return (int) $this->conexion->query('SELECT COUNT(*) FROM personas')->fetchColumn();
+    }
+
+    public function listar(int $limite, int $desplazamiento): array
+    {
+        $consulta = $this->conexion->prepare(
+            'SELECT id, nombre, email, telefono, fecha_insertado FROM personas
+             ORDER BY id DESC
+             LIMIT :limite OFFSET :desplazamiento'
+        );
+        $consulta->bindValue('limite', $limite, PDO::PARAM_INT);
+        $consulta->bindValue('desplazamiento', $desplazamiento, PDO::PARAM_INT);
+        $consulta->execute();
+
+        return array_map(
+            static fn (array $fila): PersonaListada => new PersonaListada(
+                (int) $fila['id'],
+                $fila['nombre'],
+                $fila['email'],
+                $fila['telefono'],
+                new DateTimeImmutable($fila['fecha_insertado'], new DateTimeZone('UTC')),
+            ),
+            $consulta->fetchAll(),
+        );
     }
 
     public function camposYaRegistrados(Persona $persona): array
