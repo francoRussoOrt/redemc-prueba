@@ -12,9 +12,6 @@ final class Persona
     public const EMAIL_LONGITUD_MAXIMA = 254;
     private const EMAIL_PARTE_LOCAL_MAXIMA = 64;
 
-    // En las tres regex, el modificador D impide que "$" acepte un salto de línea final:
-    // sin él, "097680102\n" pasaría como celular válido.
-    // Los huecos en los rangos del nombre excluyen los signos × (D7) y ÷ (F7).
     private const REGEX_NOMBRE_LETRAS_LATINAS = '/^[A-Za-z\x{00C0}-\x{00D6}\x{00D8}-\x{00F6}\x{00F8}-\x{024F} ]+$/uD';
     private const REGEX_EMAIL = '/^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*'
         . '@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/D';

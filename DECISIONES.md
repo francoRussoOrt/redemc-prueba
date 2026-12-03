@@ -33,6 +33,10 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 | D21 · Validación también en el navegador | Mixta |
 | D22 · Deploy en Railway | Mixta |
 | D23 · Endurecimiento del servidor | Propia |
+| D24 · Listado paginado de a 8 | Mixta |
+| D25 · Objeto de lectura para el listado | Propia |
+| D26 · Orden del listado | Mixta |
+| D27 · Lectura paginada por GET | Propia |
 
 ## D1 · Controles de seguridad adicionales
 
@@ -201,3 +205,29 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
   - **`frame-ancestors 'none'`**: ningún sitio puede mostrar la página dentro de un iframe, lo que evita el *clickjacking*.
   - **`nosniff`**: el navegador no "adivina" el tipo de un archivo, así que un texto no se interpreta como código.
   - **`Referrer-Policy`**: no se le informa a otros sitios desde qué página se los llamó.
+
+## D24 · Listado paginado de a 8
+
+- **Origen:** mixta. La consigna pide máximo 8 a la vista, con scroll o paginado dinámico.
+- **Decisión:** paginado en el servidor, 8 por página, con Ajax y sin recargar. Al guardar una persona se vuelve a la página 1. El pie muestra "Anterior · Página X de Y · Siguiente" y se oculta si hay 8 o menos.
+- **Descartado:** scroll (no garantiza 8 a la vista y trae todo) y "Cargar más" (supera los 8 a la vista).
+
+## D25 · Objeto de lectura para el listado
+
+- **Origen:** propia.
+- **Decisión:** el listado usa `PersonaListada`, una clase de solo datos y sin validaciones. `Persona`, con sus reglas, se sigue usando solo para guardar.
+- **Motivo:** un cambio de reglas no puede romper el listado de lo que ya está guardado.
+- **Descartado:** reusar `Persona` (revalida al leer) y devolver las filas de la base (ata la pantalla a la tabla).
+
+## D26 · Orden del listado
+
+- **Origen:** mixta. La consigna pide el último primero.
+- **Decisión:** `ORDER BY id DESC`.
+- **Motivo:** el `id` refleja el orden de guardado, no tiene empates y está indexado.
+- **Descartado:** ordenar por fecha (los empates en el mismo segundo desordenan las páginas).
+
+## D27 · Lectura paginada por GET
+
+- **Origen:** propia.
+- **Decisión:** `GET /api/personas.php?pagina=N` devuelve las personas de la página y los totales. Una página inválida da `400` y una que no existe devuelve la última.
+- **Descartado:** un endpoint aparte para el listado (con dos métodos en el mismo recurso alcanza).

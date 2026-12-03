@@ -67,10 +67,11 @@
             };
         }
 
-        function alGuardar() {
+        function alGuardar(persona) {
             $formulario[0].reset();
             Object.keys(VALIDADORES).forEach(function (nombre) { mostrarErrorDeCampo(nombre, null); });
             mostrarAviso('exito', 'Datos guardados.');
+            $(document).trigger('persona-guardada', [persona]);
         }
 
         function alFallar(error) {
@@ -102,7 +103,6 @@
                 .always(function () { marcarEnvio(false); });
         });
 
-        // Al salir de un campo con contenido se valida; mientras tiene error, se revalida al escribir.
         $formulario.on('blur', '.form-control', function () {
             if (this.value !== '') {
                 validarCampo(this.name);

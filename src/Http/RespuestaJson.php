@@ -20,7 +20,6 @@ final class RespuestaJson
         http_response_code($this->codigo);
         header('Content-Type: application/json; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
-        // Las respuestas pueden incluir datos personales: no deben quedar guardadas en cachés.
         header('Cache-Control: no-store');
         foreach ($this->cabeceras as $nombre => $valor) {
             header("{$nombre}: {$valor}");

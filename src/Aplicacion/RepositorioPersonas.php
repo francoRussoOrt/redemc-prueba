@@ -11,4 +11,8 @@ interface RepositorioPersonas
     public function camposYaRegistrados(Persona $persona): array;
 
     public function guardar(Persona $persona): Persona;
+
+    public function contar(): int;
+
+    public function listar(int $limite, int $desplazamiento): array;
 }
