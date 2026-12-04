@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Aplicacion\Dobles;
 
-use App\Aplicacion\PersonaListada;
+use App\Aplicacion\PersonaRegistrada;
 use App\Aplicacion\RepositorioPersonas;
 use App\Dominio\Persona;
 use DateTimeImmutable;
@@ -28,17 +28,17 @@ final class RepositorioPersonasEnMemoria implements RepositorioPersonas
         return array_values(array_unique($campos));
     }
 
-    public function guardar(Persona $persona): Persona
+    public function guardar(Persona $persona): PersonaRegistrada
     {
-        $guardada = new Persona(
+        $registrada = new PersonaRegistrada(
+            count($this->personas) + 1,
             $persona->nombre,
             $persona->email,
             $persona->telefono,
-            count($this->personas) + 1,
             new DateTimeImmutable('now', new DateTimeZone('UTC')),
         );
-        $this->personas[] = $guardada;
-        return $guardada;
+        $this->personas[] = $registrada;
+        return $registrada;
     }
 
     public function contar(): int
@@ -48,18 +48,7 @@ final class RepositorioPersonasEnMemoria implements RepositorioPersonas
 
     public function listar(int $limite, int $desplazamiento): array
     {
-        $delUltimoAlPrimero = array_reverse($this->personas);
-
-        return array_map(
-            static fn (Persona $persona): PersonaListada => new PersonaListada(
-                $persona->id,
-                $persona->nombre,
-                $persona->email,
-                $persona->telefono,
-                $persona->fechaInsertado,
-            ),
-            array_slice($delUltimoAlPrimero, $desplazamiento, $limite),
-        );
+        return array_slice(array_reverse($this->personas), $desplazamiento, $limite);
     }
 
     public function cantidad(): int
