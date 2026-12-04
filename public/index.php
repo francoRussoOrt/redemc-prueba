@@ -27,9 +27,14 @@ $escapar = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUO
     <link rel="stylesheet" href="assets/css/estilos.css">
 </head>
 <body>
-<main class="container-xl py-5">
-    <h1 class="titulo-pagina">Registro de personas</h1>
+<header class="franja">
+    <div class="container-xl franja__contenido">
+        <h1 class="franja__titulo">Registro de personas</h1>
+        <p class="franja__subtitulo">Prueba técnica para RedEMC · Franco Russomanno</p>
+    </div>
+</header>
 
+<main class="container-xl py-4 py-lg-5">
     <div class="row g-4 align-items-start">
         <div class="col-12 col-lg-4">
             <section class="tarjeta" aria-labelledby="titulo-formulario">
@@ -105,6 +110,13 @@ $escapar = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUO
         </div>
     </div>
 </main>
+
+<footer class="pie">
+    <div class="container-xl">
+        Hecho por Franco Russomanno ·
+        <a href="https://github.com/francoRussoOrt/redemc-prueba" class="pie__enlace" target="_blank" rel="noopener noreferrer">Ver el código en GitHub</a>
+    </div>
+</footer>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"
         integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs"
