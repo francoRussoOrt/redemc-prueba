@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Dominio;
 
-use DateTimeImmutable;
-
 final class Persona
 {
     public const NOMBRE_LONGITUD_MAXIMA = 100;
@@ -21,13 +19,8 @@ final class Persona
     public readonly string $email;
     public readonly ?string $telefono;
 
-    public function __construct(
-        string $nombre,
-        string $email,
-        ?string $telefono,
-        public readonly ?int $id = null,
-        public readonly ?DateTimeImmutable $fechaInsertado = null,
-    ) {
+    public function __construct(string $nombre, string $email, ?string $telefono)
+    {
         $nombre = self::limpiarNombre($nombre);
         $email = self::limpiarEmail($email);
         $telefono = $telefono === '' ? null : $telefono;

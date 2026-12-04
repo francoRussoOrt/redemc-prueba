@@ -6,7 +6,7 @@ namespace App\Aplicacion;
 
 use DateTimeImmutable;
 
-final class PersonaListada
+final class PersonaRegistrada
 {
     public function __construct(
         public readonly int $id,

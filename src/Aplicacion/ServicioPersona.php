@@ -19,7 +19,7 @@ final class ServicioPersona
     ) {
     }
 
-    public function registrar(string $nombre, string $email, ?string $telefono): Persona
+    public function registrar(string $nombre, string $email, ?string $telefono): PersonaRegistrada
     {
         $persona = new Persona($nombre, $email, $telefono);
 
