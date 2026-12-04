@@ -136,10 +136,6 @@ body {
     color: #9aa1af;
 }
 
-.campo__control.is-invalid ~ .form-text {
-    display: none;
-}
-
 .boton-guardar {
     --bs-btn-bg: var(--color-accion);
     --bs-btn-border-color: var(--color-accion);

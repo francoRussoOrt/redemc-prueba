@@ -28,10 +28,12 @@
         }
 
         function mostrarErrorDeCampo(nombre, mensaje) {
+            const hayError = mensaje !== null;
             $campo(nombre)
-                .toggleClass('is-invalid', mensaje !== null)
-                .attr('aria-invalid', mensaje !== null ? 'true' : 'false');
-            $('#error-' + nombre).text(mensaje || '');
+                .toggleClass('is-invalid', hayError)
+                .attr('aria-invalid', hayError ? 'true' : 'false');
+            $('#error-' + nombre).text(mensaje || '').toggleClass('d-block', hayError);
+            $('#ayuda-' + nombre).toggleClass('d-none', hayError);
         }
 
         function validarCampo(nombre) {
