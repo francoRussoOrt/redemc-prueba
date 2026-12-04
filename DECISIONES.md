@@ -38,6 +38,7 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 | D26 · Orden del listado | Mixta |
 | D27 · Lectura paginada por GET | Propia |
 | D28 · Límite de envíos | Propia |
+| D29 · Identidad visual de RedEMC | Propia |
 
 ## D1 · Controles de seguridad adicionales
 
@@ -239,3 +240,10 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 - **Decisión:** como máximo 20 altas por minuto por IP, contadas en memoria (APCu). Al superarlo, la API responde `429` con `Retry-After: 60`. Detrás de Railway, la IP sale de la cabecera `X-Real-IP` que agrega su proxy, y solo se toma en cuenta si el pedido viene de su red interna (`100.64.0.0/10`); así nadie puede inventarla para esquivar el límite.
 - **Descartado:** por sesión (se esquiva sin cookie) y por MySQL (tabla y permisos nuevos para `redemc_app`).
 - **Revisar si:** Railway cambia la red de su proxy o se agregan réplicas de la app (cada una contaría por separado).
+
+## D29 · Identidad visual de RedEMC
+
+- **Origen:** propia.
+- **Decisión:** colores de RedEMC (azul `#263ED6` en acciones y textos `#2E2E2E` y `#5F6263`), una franja de bienvenida con una línea fina con los colores del logo y un pie con el autor y el link al repositorio. No se usa el logo, y el subtítulo aclara que es una prueba técnica. Se mantiene la tipografía del sistema.
+- **Motivo:** dar sentido de pertenencia sin agregar clics antes de lo que se evalúa. Todos los textos cumplen el contraste mínimo de accesibilidad (4,5:1).
+- **Descartado:** una página de inicio aparte (agrega un clic antes del formulario), usar el logo (puede parecer un sitio oficial) y las tipografías Montserrat o Raleway de Google Fonts (obligan a abrir la CSP de D23 y no admiten SRI).
