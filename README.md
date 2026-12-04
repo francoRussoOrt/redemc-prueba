@@ -140,7 +140,7 @@ Separé el código en capas siguiendo la idea de Clean Architecture. Lo principa
 | Capa | Carpeta | Qué tiene | Por qué está separada |
 |---|---|---|---|
 | Dominio | `src/Dominio` | `Persona`, que limpia y valida sus datos en el constructor, y los errores de validación | Son las reglas del negocio. No saben que existe una base de datos ni una página web, así que no se puede crear una persona inválida desde ningún lado |
-| Aplicación | `src/Aplicacion` | `ServicioPersona` (registrar y listar), las interfaces `RepositorioPersonas` y `VerificadorDominioEmail`, y los datos que devuelve el listado | Coordina cada operación: verifica el dominio del email, controla duplicados y arma las páginas. Pide lo que necesita con interfaces, sin saber cómo se resuelve |
+| Aplicación | `src/Aplicacion` | `ServicioPersona` (registrar y listar), las interfaces `RepositorioPersonas` y `VerificadorDominioEmail`, y `PersonaRegistrada`, que es una persona ya guardada con su `id` y fecha | Coordina cada operación: verifica el dominio del email, controla duplicados y arma las páginas. Pide lo que necesita con interfaces, sin saber cómo se resuelve |
 | Infraestructura | `src/Infraestructura` | El repositorio con las consultas a MySQL, la verificación del dominio por DNS y la conexión | Son los detalles técnicos. Implementan las interfaces de Aplicación, y si mañana cambiara la base de datos, solo cambiaría esta capa |
 | HTTP | `src/Http` | El controlador, las respuestas JSON, el token CSRF y el límite de envíos | Traduce los pedidos del navegador a llamadas al servicio, y los errores a códigos HTTP (422, 409). La seguridad propia de la web queda acá |
 | Entrada | `public/` | La página, el endpoint `api/personas.php`, el CSS y el JavaScript | Es lo único que se puede abrir desde el navegador. El endpoint arma los objetos de las otras capas y le pasa el pedido al controlador |
@@ -159,12 +159,14 @@ flowchart TB
     Entrada --> Infra
     Http --> Aplicacion
     Infra -- implementa sus interfaces --> Aplicacion
-    Http --> Dominio
+    Http -- solo los errores --> Dominio
     Infra --> Dominio
     Aplicacion --> Dominio
 ```
 
 La flecha de Infraestructura hacia Aplicación es la clave. `ServicioPersona` no sabe nada de MySQL: recibe algo que cumple la interfaz `RepositorioPersonas`. En producción, `public/api/personas.php` le pasa el repositorio de MySQL. En los tests le paso uno que guarda en memoria, y así puedo probar toda la lógica sin una base de datos.
+
+La capa HTTP no conoce la entidad `Persona`. Cuando se guarda alguien, el servicio le devuelve una `PersonaRegistrada`, que tiene solo datos, y el controlador la convierte en JSON. Del Dominio solo usa los errores de validación, para traducirlos a los códigos 422 y 409.
 
 Así se recorre un alta, desde que se toca Guardar:
 
@@ -175,3 +177,41 @@ Así se recorre un alta, desde que se toca Guardar:
 5. El controlador devuelve la persona guardada en JSON, y el listado la muestra primera.
 
 Los tests están en `tests/` y siguen las mismas carpetas que `src/`.
+
+## Seguridad
+
+Antes del primer deploy hice una auditoría del proyecto y después probé cada control desde afuera, mandando pedidos directamente a la API y también desde el navegador.
+
+| Qué podría pasar | Cómo lo prevengo | Cómo lo comprobé |
+|---|---|---|
+| Que alguien mande datos inválidos directo a la API, sin pasar por el formulario | El servidor vuelve a validar todo: tipo de dato, largo y formato con las mismas expresiones regulares | Con `curl`, mandé campos vacíos, formatos inválidos y listas en lugar de texto, y respondió 422 |
+| Inyección SQL | Todas las consultas son preparadas con PDO, y los datos nunca se pegan dentro del SQL | Mandé `' OR 1=1 --` y `DROP TABLE` en los campos. Se rechazaron por formato y la tabla quedó igual |
+| Que un dato se ejecute como código en la página (XSS) | Los datos se muestran siempre como texto, nunca como HTML, y la página tiene una política de contenido (CSP) que solo permite scripts propios y de los CDN | Intenté guardar `<script>alert(1)</script>` y no se ejecutó nada |
+| Que dos altas iguales lleguen al mismo tiempo y se guarden las dos | El email y el teléfono tienen índices únicos en MySQL, y ese rechazo se traduce en un 409 | Mandé 6 altas iguales a la vez. Se guardó una y las otras 5 respondieron 409 |
+| Que otro sitio envíe el formulario usando el navegador de alguien (CSRF) | Cada sesión tiene un token que se manda en una cabecera. La cookie de sesión es HttpOnly, SameSite=Strict y Secure | Sin token, con el token de otra sesión o sin cookie, la API responde 403 |
+| Que se filtren las credenciales de la base | Están solo en variables de entorno. El `.env` no se sube al repositorio ni entra en la imagen de Docker. La app usa `redemc_app`, que solo puede leer e insertar | Revisé el historial de git y la imagen. Con `redemc_app`, un `DELETE` falla por falta de permisos |
+| Que se pueda leer el código o ver errores internos | Apache solo sirve la carpeta `public/`. Los errores no se muestran y el log guarda el tipo de error, sin datos personales | `src/`, `vendor/`, `.env` y `composer.json` dan 404. Con la base caída, la API responde un 500 genérico |
+| Que se sepa qué versión de Apache y PHP corre el servidor | Las versiones no se publican. Además se envían cabeceras que impiden mostrar la página dentro de otro sitio y que el navegador adivine tipos de archivo | Revisé las cabeceras de las respuestas en producción |
+| Que alguien llene la base con miles de envíos | Cada IP puede hacer 20 envíos por minuto. Después recibe un 429. La IP real se toma de la cabecera que agrega el proxy de Railway, y solo si el pedido viene de su red interna | Mandé 25 envíos seguidos: pasaron 20 y el resto dio 429. Inventar la cabecera de IP no sirvió para saltearlo |
+| Pedidos gigantes para cansar al servidor | Los pedidos tienen un máximo de 64 KB, y la subida de archivos está apagada | Un pedido de 100 KB responde 413 |
+| Que alguien se conecte directo a la base | La base no tiene acceso público. Solo se entra por el túnel de Railway | Railway solo la muestra en su red privada |
+
+## Decisiones
+
+Cada decisión que tomé durante el desarrollo está anotada en [DECISIONES.md](DECISIONES.md), con qué decidí, por qué y qué alternativas descarté. Al principio del archivo hay una tabla que separa lo que pedía la consigna de lo que decidí por mi cuenta, y lo que es una mezcla de las dos cosas, por ejemplo cuando la consigna pedía un resultado y yo elegí cómo lograrlo.
+
+## Limitaciones y posibles mejoras
+
+Estas son cosas que sé que tiene la app y que dejé así a propósito, ya sea porque la consigna lo pide o porque resolverlas era más grande que la prueba.
+
+1. El listado es público y no tiene login, así que cualquiera con el link ve los nombres, emails y teléfonos cargados. Así lo pide la consigna, y por eso en las pruebas usé solo datos ficticios. En un sistema real el listado tendría que estar detrás de una autenticación.
+2. No hay edición ni borrado porque la consigna no los pide. Además, sin login, cualquier visitante podría modificar o borrar los datos de otra persona. El orden correcto sería primero autenticación y roles, y después edición. También habría que darle a `redemc_app` permisos que hoy no tiene a propósito.
+3. El email se valida por formato y se comprueba que su dominio reciba correo, pero no que la casilla exista. Para eso habría que mandar un mail de confirmación, y la persona no podría aparecer al instante en el listado, como pide la consigna.
+4. El límite de envíos se cuenta en la memoria del servidor. Se reinicia con cada deploy, y si la app tuviera varias réplicas, cada una contaría por separado. Para una sola instancia alcanza. Con varias, lo movería a un almacenamiento compartido, como Redis.
+5. Las reglas de validación están dos veces, en PHP y en JavaScript, para avisar al instante en el navegador. Si cambia una regla hay que cambiarla en los dos lados. Lo controlé corriendo los mismos casos de prueba en ambos.
+
+Si el proyecto siguiera creciendo, agregaría tests automáticos que prueben la página en un navegador real y tests del repositorio contra una base de datos de prueba. Si el esquema creciera, también pasaría el `schema.sql` a migraciones numeradas (`001_crear_personas.sql`, `002_agregar_empresa.sql` y así). Hoy hay una sola tabla y un solo archivo alcanza, pero con varios cambios en el tiempo las migraciones dejan registrado cada cambio en orden. Así cualquier base, sea la de producción o la de otro desarrollador, se puede poner al día aplicando solo los archivos que le faltan, sin tener que comparar a mano ni borrar los datos que ya tiene.
+
+## Uso de IA
+
+Usé IA durante todo el desarrollo, trabajando por partes y aprobando cada decisión antes de implementarla. En [PROCESO_IA.md](PROCESO_IA.md) cuento qué herramientas usé y para qué, los prompts que más me sirvieron, qué cosas le corregí o le rechacé y qué aprendí.
