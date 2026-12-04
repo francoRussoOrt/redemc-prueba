@@ -10,7 +10,7 @@ interface RepositorioPersonas
 {
     public function camposYaRegistrados(Persona $persona): array;
 
-    public function guardar(Persona $persona): Persona;
+    public function guardar(Persona $persona): PersonaRegistrada;
 
     public function contar(): int;
 

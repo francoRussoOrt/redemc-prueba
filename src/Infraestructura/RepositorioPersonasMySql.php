@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infraestructura;
 
 use App\Aplicacion\DatosDuplicados;
-use App\Aplicacion\PersonaListada;
+use App\Aplicacion\PersonaRegistrada;
 use App\Aplicacion\RepositorioPersonas;
 use App\Dominio\Persona;
 use DateTimeImmutable;
@@ -43,16 +43,7 @@ final class RepositorioPersonasMySql implements RepositorioPersonas
         $consulta->bindValue('desplazamiento', $desplazamiento, PDO::PARAM_INT);
         $consulta->execute();
 
-        return array_map(
-            static fn (array $fila): PersonaListada => new PersonaListada(
-                (int) $fila['id'],
-                $fila['nombre'],
-                $fila['email'],
-                $fila['telefono'],
-                new DateTimeImmutable($fila['fecha_insertado'], new DateTimeZone('UTC')),
-            ),
-            $consulta->fetchAll(),
-        );
+        return array_map(self::personaRegistradaDesdeFila(...), $consulta->fetchAll());
     }
 
     public function camposYaRegistrados(Persona $persona): array
@@ -76,7 +67,7 @@ final class RepositorioPersonasMySql implements RepositorioPersonas
         return array_values(array_unique($campos));
     }
 
-    public function guardar(Persona $persona): Persona
+    public function guardar(Persona $persona): PersonaRegistrada
     {
         try {
             $consulta = $this->conexion->prepare(
@@ -98,7 +89,7 @@ final class RepositorioPersonasMySql implements RepositorioPersonas
         return $this->buscarPorId((int) $this->conexion->lastInsertId());
     }
 
-    private function buscarPorId(int $id): Persona
+    private function buscarPorId(int $id): PersonaRegistrada
     {
         $consulta = $this->conexion->prepare(
             'SELECT id, nombre, email, telefono, fecha_insertado FROM personas WHERE id = :id'
@@ -109,11 +100,16 @@ final class RepositorioPersonasMySql implements RepositorioPersonas
             throw new RuntimeException("No se encontró la persona recién guardada (id {$id}).");
         }
 
-        return new Persona(
+        return self::personaRegistradaDesdeFila($fila);
+    }
+
+    private static function personaRegistradaDesdeFila(array $fila): PersonaRegistrada
+    {
+        return new PersonaRegistrada(
+            (int) $fila['id'],
             $fila['nombre'],
             $fila['email'],
             $fila['telefono'],
-            (int) $fila['id'],
             new DateTimeImmutable($fila['fecha_insertado'], new DateTimeZone('UTC')),
         );
     }
