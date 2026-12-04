@@ -34,7 +34,7 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 | D22 · Deploy en Railway | Mixta |
 | D23 · Endurecimiento del servidor | Propia |
 | D24 · Listado paginado de a 8 | Mixta |
-| D25 · Objeto de lectura para el listado | Propia |
+| D25 · Persona guardada como dato simple | Propia |
 | D26 · Orden del listado | Mixta |
 | D27 · Lectura paginada por GET | Propia |
 | D28 · Límite de envíos | Propia |
@@ -213,12 +213,12 @@ El campo **Origen** separa lo que exige la consigna de lo que decidimos nosotros
 - **Decisión:** paginado en el servidor, 8 por página, con Ajax y sin recargar. Al guardar una persona se vuelve a la página 1. El pie muestra "Anterior · Página X de Y · Siguiente" y se oculta si hay 8 o menos.
 - **Descartado:** scroll (no garantiza 8 a la vista y trae todo) y "Cargar más" (supera los 8 a la vista).
 
-## D25 · Objeto de lectura para el listado
+## D25 · Persona guardada como dato simple
 
 - **Origen:** propia.
-- **Decisión:** el listado usa `PersonaListada`, una clase de solo datos y sin validaciones. `Persona`, con sus reglas, se sigue usando solo para guardar.
-- **Motivo:** un cambio de reglas no puede romper el listado de lo que ya está guardado.
-- **Descartado:** reusar `Persona` (revalida al leer) y devolver las filas de la base (ata la pantalla a la tabla).
+- **Decisión:** una persona ya guardada se representa con `PersonaRegistrada` (en `Aplicacion/`), una clase de solo datos con `id` y fecha, sin validaciones. La usan el alta, para devolver lo que se guardó, y el listado. `Persona`, con sus reglas, representa solo los datos nuevos a registrar y no tiene `id` ni fecha.
+- **Motivo:** un cambio de reglas no puede romper el listado de lo que ya está guardado. Además, la capa `Http/` no conoce la entidad `Persona`: depende del Dominio solo por los errores de validación, para traducirlos a códigos HTTP.
+- **Descartado:** reusar `Persona` (revalida al leer y expone la entidad a HTTP), devolver las filas de la base (ata la pantalla a la tabla) y mover las excepciones a una carpeta aparte (cambia la dependencia de lugar sin eliminarla, y haría depender al Dominio de esa carpeta).
 
 ## D26 · Orden del listado
 

@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Aplicacion\DatosDuplicados;
-use App\Aplicacion\PersonaListada;
+use App\Aplicacion\PersonaRegistrada;
 use App\Aplicacion\ServicioPersona;
 use App\Dominio\DatosInvalidos;
 use App\Dominio\ErrorDeCampos;
-use App\Dominio\Persona;
 
 final class ControladorPersonas
 {
@@ -43,7 +42,7 @@ final class ControladorPersonas
         $resultado = $this->servicio->listar($pagina);
 
         return new RespuestaJson(200, [
-            'personas' => array_map($this->personaListadaComoArray(...), $resultado->personas),
+            'personas' => array_map($this->personaComoArray(...), $resultado->personas),
             'pagina' => $resultado->pagina,
             'totalPaginas' => $resultado->totalPaginas,
             'total' => $resultado->total,
@@ -73,7 +72,7 @@ final class ControladorPersonas
             return new RespuestaJson(self::CODIGOS_HTTP[$error::class], ['errores' => $error->errores()]);
         }
 
-        return new RespuestaJson(201, ['persona' => $this->personaGuardadaComoArray($persona)]);
+        return new RespuestaJson(201, ['persona' => $this->personaComoArray($persona)]);
     }
 
     private function rechazarDatosQueNoSonTexto(array $datos): void
@@ -89,18 +88,7 @@ final class ControladorPersonas
         }
     }
 
-    private function personaGuardadaComoArray(Persona $persona): array
-    {
-        return [
-            'id' => $persona->id,
-            'nombre' => $persona->nombre,
-            'email' => $persona->email,
-            'telefono' => $persona->telefono,
-            'fechaInsertado' => $persona->fechaInsertado?->format(DATE_ATOM),
-        ];
-    }
-
-    private function personaListadaComoArray(PersonaListada $persona): array
+    private function personaComoArray(PersonaRegistrada $persona): array
     {
         return [
             'id' => $persona->id,
